@@ -31,7 +31,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:0 2
 #cfill{height:100%;background:var(--g);transition:width 1s linear}
 
 /* PAGE: 3 rækker */
-.page{height:calc(100vh - 48px);display:grid;grid-template-rows:36fr 40fr 24fr;padding:8px 16px 22px;gap:8px;overflow:hidden}
+.page{height:calc(100vh - 48px);display:grid;grid-template-rows:32fr 46fr 22fr;padding:8px 16px 22px;gap:8px;overflow:hidden}
 .page>*{min-height:0}
 
 /* ROW 1: Donut til venstre + 5 KPI-kort til højre i 2 rækker */
@@ -92,6 +92,31 @@ header{display:flex;justify-content:space-between;align-items:center;padding:0 2
 .sv{font-size:.95rem;font-weight:800}
 .sv.g{color:var(--g)}.sv.o{color:var(--gold)}.sv.b{color:#818cf8}
 
+
+/* Ugens KPI'er */
+.ukw{display:flex;flex-direction:column;gap:5px;flex:1;justify-content:space-evenly;min-height:0;padding:6px 8px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px}
+.ukhd{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.uk{display:flex;flex-direction:column;gap:3px}
+.ukh{display:flex;justify-content:space-between;align-items:baseline}
+.ukl{font-size:.65rem;font-weight:700;color:var(--s);text-transform:uppercase;letter-spacing:.05em}
+.ukv{font-size:.95rem;font-weight:900;color:var(--w)}
+.ukv i{font-style:normal;font-size:.7rem;color:var(--s);font-weight:600}
+.ukv.ok{color:var(--g)}.ukv.b{color:#818cf8}
+.ukt{height:6px;background:var(--bdr2);border-radius:3px;overflow:hidden}
+.ukf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),#fbbf24);transition:width 1.2s ease}
+.ukf.ok{background:linear-gradient(90deg,var(--g),#34d399)}
+.uko{padding-top:4px;border-top:1px solid var(--bdr)}
+
+@media (max-height:820px){
+  .ukhd{display:none}
+  .ukw{gap:2px;padding:4px 8px}
+  .uk{gap:1px}.ukv{font-size:.8rem}.ukt{height:4px}
+  .sc{gap:4px;padding:8px}
+  .aw{width:52px;height:52px}.av{width:52px;height:52px}.wr{width:68px;height:68px}
+  .ytd-block{padding:4px 8px}.ytd-val{font-size:1.2rem}
+  .sr2{padding:2px 8px}
+  .dw{width:90px;height:90px}.dw svg{width:90px;height:90px}.dp{font-size:1.7rem}.dc{gap:6px}
+}
 /* ROW 3: Fremgang + Succes + Hund */
 .r3{display:grid;grid-template-columns:1.2fr 1fr 0.6fr;gap:8px;min-height:0}
 .r3>*{min-height:0}
@@ -255,6 +280,22 @@ function renderDonut(kpis){
   document.getElementById('lm').textContent=fmt(m,'DKK')+' kr';
 }
 
+
+// ── UGENS KPI'ER 2027 (tal pr. sælger fra Sheets, mål kan ændres i Sheets) ──
+const UGE_KPI=[
+  {k:'Pladser Dahl', l:'Pladser Dahl', maal:4},
+  {k:'Møder',        l:'Afholdte møder', maal:3},
+  {k:'Tilbud',       l:'Tilbud', maal:2},
+];
+function ugeKpi(kpis,name){
+  const rows=UGE_KPI.map(x=>{
+    const v=kv(kpis,name+' '+x.k), m=kv(kpis,'Mål '+x.k)||x.maal;
+    const p=Math.min(100,(v/m)*100), ok=v>=m;
+    return `<div class="uk"><div class="ukh"><span class="ukl">${x.l}</span><span class="ukv${ok?' ok':''}">${v} <i>/ ${m}</i>${ok?' ✓':''}</span></div><div class="ukt"><div class="ukf${ok?' ok':''}" style="width:${Math.max(3,p)}%"></div></div></div>`;
+  }).join('');
+  const op=kv(kpis,name+' Opkald');
+  return `<div class="ukw"><div class="ukhd">Ugens KPI'er</div>${rows}<div class="ukh uko"><span class="ukl">Antal opkald</span><span class="ukv b">${op}</span></div></div>`;
+}
 function renderR2(kpis){
   const ytds=[['Andreas',kv(kpis,'Andreas - ÅTD')],['Oscar',kv(kpis,'Oscar - ÅTD')],['Michael',kv(kpis,'Michael - ÅTD')],['Rolf',kv(kpis,'Rolf - ÅTD')]];
   ytds.sort((a,b)=>b[1]-a[1]);
@@ -309,8 +350,8 @@ function renderR2(kpis){
       </div>
       <div class="ss">
         <div class="sr2"><span class="sl">Pipeline</span><span class="sv o">${pl?fmt(pl,'DKK')+' kr':'–'}</span></div>
-        <div class="sr2"><span class="sl">Kanvas kald/uge</span><span class="sv b">${kn||'–'}</span></div>
       </div>
+      ${ugeKpi(kpis,name)}
     </div>`;
   }).join('');
 }
